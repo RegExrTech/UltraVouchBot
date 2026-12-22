@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "ultravouchbot",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": true
+  },
+  "triggers": {
+    "onPostCreate": "/internal/triggers/on-post-create",
+    "onCommentCreate": "/internal/triggers/on-comment-create",
+    "onModAction": "/internal/triggers/on-mod-action"
+  },
+  "scheduler": {
+    "tasks": {
+      "process-queues": {
+        "endpoint": "/internal/scheduler/process-queues",
+        "cron": "* * * * *"
+      },
+      "poll-inbox": {
+        "endpoint": "/internal/scheduler/poll-inbox",
+        "cron": "* * * * *"
+      },
+      "refresh-flairs": {
+        "endpoint": "/internal/scheduler/refresh-flairs",
+        "cron": "0 */6 * * *"
+      },
+      "process-pending": {
+        "endpoint": "/internal/scheduler/process-pending"
+      },
+      "wiki-import": {
+        "endpoint": "/internal/scheduler/wiki-import"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "UltraVouchBot: look up a booster",
+        "description": "View a booster's vouch thread, count, active-since date, flair and recent vouchers",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/lookup-booster"
+      },
+      {
+        "label": "UltraVouchBot: refresh a user's flair",
+        "description": "Recalculate and apply a booster's flair immediately",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/refresh-flair"
+      },
+      {
+        "label": "UltraVouchBot: refresh everyone's flair",
+        "description": "Recalculate flair for every tracked booster in batches",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/refresh-all-flairs"
+      },
+      {
+        "label": "UltraVouchBot: remove a vouch",
+        "description": "Delete a recorded vouch from a booster and recalculate their flair",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/remove-vouch"
+      },
+      {
+        "label": "UltraVouchBot: import from legacy wiki",
+        "description": "One-time migration of vouch_bot_config and vouchers/* wiki pages into Redis",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/wiki-import"
+      },
+      {
+        "label": "UltraVouchBot: process this post",
+        "description": "Handle a [selling] post the bot missed, as if it had just been posted",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/process-post"
+      },
+      {
+        "label": "UltraVouchBot: process this comment",
+        "description": "Count a vouch comment the bot missed, as if it had just been posted",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/process-comment"
+      }
+    ]
+  },
+  "forms": {
+    "lookupBoosterForm": "/internal/form/lookup-booster",
+    "boosterDetailsForm": "/internal/form/booster-details",
+    "refreshFlairForm": "/internal/form/refresh-flair",
+    "removeVouchForm": "/internal/form/remove-vouch",
+    "wikiImportForm": "/internal/form/wiki-import"
+  },
+  "settings": {
+    "subreddit": {
+      "newUserFlair": {
+        "type": "string",
+        "label": "New booster flair text",
+        "helpText": "Flair text shown during a booster's first month after their vouch thread is created.",
+        "defaultValue": "NEW BOOSTER"
+      },
+      "redFlairTemplateId": {
+        "type": "string",
+        "label": "Red flair template ID",
+        "helpText": "User flair template ID for new boosters and boosters with fewer than 3 months or fewer than 8 vouches. Leave blank for plain text.",
+        "defaultValue": "07b72d5c-b266-11ed-bc49-ca2cccd57c28",
+        "validationEndpoint": "/internal/settings/validate/flair-template"
+      },
+      "orangeFlairTemplateId": {
+        "type": "string",
+        "label": "Orange flair template ID",
+        "helpText": "User flair template ID for boosters with at least 3 months and 8 vouches (until they reach green). Leave blank for plain text.",
+        "defaultValue": "adbbb02a-b468-11ed-9e7a-66f6f4430880",
+        "validationEndpoint": "/internal/settings/validate/flair-template"
+      },
+      "greenFlairTemplateId": {
+        "type": "string",
+        "label": "Green flair template ID",
+        "helpText": "User flair template ID for boosters with at least 6 months and 16 vouches. Leave blank for plain text.",
+        "defaultValue": "18231e44-b266-11ed-b38b-2a1f447d4819",
+        "validationEndpoint": "/internal/settings/validate/flair-template"
+      },
+      "rulesUrl": {
+        "type": "string",
+        "label": "Submission rules URL",
+        "helpText": "Link included in the welcome message sent when a new vouch thread is created. Leave blank to omit.",
+        "defaultValue": "https://www.reddit.com/r/Lolboosting/wiki/submissionrules",
+        "validationEndpoint": "/internal/settings/validate/url"
+      },
+      "processingDelaySeconds": {
+        "type": "number",
+        "label": "Processing delay (seconds)",
+        "helpText": "Wait this long before handling a new [selling] post or vouch comment so AutoModerator and the spam filter can remove it first. 0 handles items immediately.",
+        "defaultValue": 10,
+        "validationEndpoint": "/internal/settings/validate/non-negative-number"
+      }
+    }
+  }
+}
